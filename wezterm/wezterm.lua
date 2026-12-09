@@ -24,6 +24,20 @@ local function is_linux()
   return "/home/timon" == os.getenv("HOME")
 end
 
+--- CPU temperature in the status bar, powered by sensors.rs.
+--- The module caches readings for `interval` seconds, so the status bar can
+--- keep refreshing at its normal rate without spawning extra processes.
+local cpu_temp = require 'cpu_temp'
+cpu_temp.options.interval = 5
+cpu_temp.options.icon = wezterm.nerdfonts.md_thermometer .. ' '
+-- Shown instead of the number when no reading is available, so the segment
+-- never disappears and the status bar does not reflow.
+cpu_temp.options.fallback = '-'
+-- Seconds a failed refresh may keep displaying the previous reading.
+cpu_temp.options.stale_after = 30
+-- The binary is auto-discovered in ~/.local/bin, ~/.cargo/bin, /opt/homebrew/bin,
+-- /usr/local/bin and /usr/bin. Set it explicitly if it lives elsewhere:
+-- cpu_temp.options.command = os.getenv("HOME") .. "/.local/bin/sensors"
 
 config.term = "wezterm"
 -- This is where you actually apply your config choices
@@ -47,9 +61,12 @@ config.ssh_domains = wezterm.default_ssh_domains()
 for _, dom in ipairs(config.ssh_domains) do
   dom.assume_shell = 'Posix'
 end
--- config.freetype_load_target = "Light"
---config.color_scheme = 'Tokyo Night'
--- config.color_scheme = 'rose-pine-moon' -- 'Material (base16)' --'Brewer (base16)'
+
+config.unix_domains = {
+  {
+    name = 'unix',
+  }
+}
 
 local file = io.open(wezterm.config_dir .. "/colorscheme", "r")
 
@@ -377,6 +394,7 @@ config.keys = {
       one_shot = false,
     },
   },
+  { key = 'l', mods = 'CMD', action = wezterm.action.ShowLauncherArgs {flags = 'FUZZY|WORKSPACES'} },
 }
 
 -- Window/pane management short cuts
@@ -401,11 +419,17 @@ config.key_tables = {
 --local rootPath = "/home/timon/Documents"
 
 local function segments_for_right_status(window)
-  return {
-    window:active_workspace(),
-    wezterm.strftime('%a %b %-d %H:%M'),
-    wezterm.hostname(),
-  }
+  local segments = {}
+
+  -- CPU temperature. The segment is always present: cpu_temp.text() falls back
+  -- to the last reading and then to "-", so the status bar never reflows.
+  table.insert(segments, cpu_temp.text())
+
+  table.insert(segments, window:active_workspace())
+  table.insert(segments, wezterm.strftime('%a %b %-d %H:%M'))
+  table.insert(segments, wezterm.hostname())
+
+  return segments
 end
 
 wezterm.on('update-status', function(window, _)
@@ -470,7 +494,7 @@ config.tab_and_split_indices_are_zero_based = true
 
 --- Keybindings for tabs 0-9
 --- important to set tab_and_split_indices_are_zero_based = true
-for i = 0, 9 do
+for i = 1, 9 do
   -- leader + number to activate that tab
   table.insert(config.keys, {
     key = tostring(i),
@@ -492,13 +516,6 @@ function tab_title(tab_info)
   -- in that tab
   return tab_info.active_pane.title
 end
-
---- Sessions
-config.unix_domains = {
-  {
-    name = 'unix',
-  },
-}
 
 local function get_current_working_dir(tab)
   local current_dir = tab.active_pane and tab.active_pane.current_working_dir or { file_path = "" }
