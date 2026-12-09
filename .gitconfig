@@ -27,6 +27,10 @@
     path = .gitconfig-work
 [includeIf "gitdir:~/Documents/"]
     path = .gitconfig-local
+[includeIf "gitdir:~/timon/"]
+    path = .gitconfig-local
+[includeIf "gitdir:~/fiercemethod/"]
+    path = .gitconfig-fiercemethod
 
 [credential]
 	helper = osxkeychain
