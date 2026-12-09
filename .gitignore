@@ -1,2 +1,4 @@
 *.log
 wezterm/colorscheme
+
+*/**.DS_Store
