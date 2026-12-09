@@ -63,15 +63,34 @@ return {
     lazy = false,
     build = ":TSUpdate",
     config = function()
+      -- register local cedar parser inside User TSUpdate (survives reload_parsers)
+      vim.api.nvim_create_autocmd("User", {
+        pattern = "TSUpdate",
+        callback = function()
+          require("nvim-treesitter.parsers").cedar = {
+            install_info = {
+              path = "/Users/TIVI/timon/tree-sitter-cedar",
+              queries = "queries",
+            },
+            tier = 3,
+          }
+        end,
+      })
+      vim.filetype.add({ extension = { cedar = "cedar" } })
+
       -- ensure parsers are installed
       require("nvim-treesitter").install({
-        "lua",
-        "javascript",
-        "typescript",
-        "python",
-        "scala",
-        "rust",
+        "bash",
+        "cedar",
         "go",
+        "javascript",
+        "lua",
+        "python",
+        "rust",
+        "scala",
+        "sql",
+        "terraform",
+        "typescript",
       })
 
       -- enable treesitter highlighting
@@ -81,6 +100,11 @@ return {
         end,
       })
     end,
+  },
+  -- helm needs this
+  {
+    "qvalentin/helm-ls.nvim",
+    ft = "helm",
   },
   --
   -- colors

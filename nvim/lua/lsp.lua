@@ -53,13 +53,13 @@ local setup = function()
     vim.keymap.set("n", "<leader>mc", require("telescope").extensions.metals.commands)
   end
   -- format on save
-  vim.api.nvim_create_autocmd("BufWritePre", {
-    pattern = "*",
-    callback = function()
-      vim.lsp.buf.format({ async = false })
-    end,
-    group = lsp_group,
-  })
+  --  vim.api.nvim_create_autocmd("BufWritePre", {
+  --    pattern = "*",
+  --    callback = function()
+  --      vim.lsp.buf.format({ async = false })
+  --    end,
+  --    group = lsp_group,
+  --  })
 
   ------------------------------------------------
   -- RUSTaceanvim specific setup
@@ -225,20 +225,20 @@ local setup = function()
     root_markers = { ".git" },
     on_attach = on_attach_with_check("yaml-language-server"),
     settings = {
-      yaml = {
-        schemas = {
-          kubernetes = { 'k8s**.yaml', 'kube*/*.yaml' },
-          -- ["https://raw.githubusercontent.com/oyvindberg/bleep/master/schema.json"] = "bleep.yaml",
-          ['https://json.schemastore.org/kustomization.json'] = 'kustomization.{yml,yaml}',
-          ['https://raw.githubusercontent.com/docker/compose/master/compose/config/compose_spec.json'] =
-          'docker-compose*.{yml,yaml}',
-        },
-        -- disable the schema store to avoid weird duplicates
-        -- schemaStore = {
-        --   enable = false,
-        --   url = "",
-        -- },
-      },
+      -- yaml = {
+      --   schemas = {
+      --     kubernetes = { 'k8s**.yaml', 'kube*/*.yaml' },
+      --     -- ["https://raw.githubusercontent.com/oyvindberg/bleep/master/schema.json"] = "bleep.yaml",
+      --     ['https://json.schemastore.org/kustomization.json'] = 'kustomization.{yml,yaml}',
+      --     ['https://raw.githubusercontent.com/docker/compose/master/compose/config/compose_spec.json'] =
+      --     'docker-compose*.{yml,yaml}',
+      --   },
+      --   -- disable the schema store to avoid weird duplicates
+      --   -- schemaStore = {
+      --   --   enable = false,
+      --   --   url = "",
+      --   -- },
+      -- },
     },
   }
   vim.lsp.enable("yamlls")
